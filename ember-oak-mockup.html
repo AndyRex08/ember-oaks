@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Oak Coffee Roasters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #2B1B14;
+    --surface: #3A2A1E;
+    --surface-hi: #46331F;
+    --cream: #F3E9D8;
+    --cream-dim: #C9BBA3;
+    --copper: #C88A4D;
+    --copper-bright: #E0A868;
+    --sage: #8A9A5B;
+    --line: rgba(243, 233, 216, 0.12);
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Work Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+
+  /* ---------- NAV ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(43, 27, 20, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 32px;
+    max-width: 1120px; margin: 0 auto;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 600;
+    letter-spacing: 0.02em;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .logo span.mark { color: var(--copper-bright); font-size: 22px; }
+  .nav-links {
+    display: flex; gap: 36px;
+    font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--cream-dim);
+  }
+  .nav-links a { position: relative; padding-bottom: 4px; transition: color 0.25s ease; }
+  .nav-links a:hover { color: var(--copper-bright); }
+  .nav-links a::after {
+    content: ''; position: absolute; left: 0; bottom: 0;
+    width: 0; height: 1px; background: var(--copper-bright);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em;
+    border: 1px solid var(--copper); color: var(--copper-bright);
+    padding: 9px 18px; border-radius: 2px;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .nav-cta:hover { background: var(--copper); color: var(--bg); }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer;
+  }
+  .hamburger span { width: 24px; height: 2px; background: var(--cream); }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    padding: 100px 32px 80px;
+    max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px;
+    align-items: center;
+  }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em;
+    color: var(--sage); text-transform: uppercase; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--sage); }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 600; line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+  }
+  .hero h1 em { font-style: italic; color: var(--copper-bright); font-weight: 400; }
+  .hero p.lede {
+    font-size: 17px; color: var(--cream-dim); max-width: 42ch; margin-bottom: 36px;
+  }
+  .hero-ctas { display: flex; gap: 16px; align-items: center; }
+  .btn-primary {
+    background: var(--copper-bright); color: var(--bg);
+    padding: 14px 28px; font-weight: 600; font-size: 14px;
+    letter-spacing: 0.02em; border-radius: 2px;
+    transition: transform 0.2s ease, background 0.2s ease;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--cream); transform: translateY(-2px); }
+  .btn-ghost {
+    font-size: 14px; color: var(--cream-dim); border-bottom: 1px solid var(--line);
+    padding-bottom: 2px; transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .btn-ghost:hover { color: var(--cream); border-color: var(--cream); }
+
+  /* roast curve signature element */
+  .roast-curve {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px;
+  }
+  .roast-curve-label {
+    font-family: var(--font-mono); font-size: 11px; color: var(--cream-dim);
+    display: flex; justify-content: space-between; margin-bottom: 16px;
+    letter-spacing: 0.04em;
+  }
+  .roast-curve svg { width: 100%; height: auto; }
+  .roast-curve-path {
+    stroke: var(--copper-bright); stroke-width: 2; fill: none;
+    stroke-dasharray: 500; stroke-dashoffset: 500;
+    animation: draw 2.2s ease forwards 0.3s;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .roast-curve-stats {
+    display: flex; justify-content: space-between; margin-top: 18px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--cream-dim);
+    border-top: 1px solid var(--line); padding-top: 14px;
+  }
+  .roast-curve-stats strong { color: var(--copper-bright); display: block; font-size: 16px; }
+
+  /* ---------- MENU ---------- */
+  section { padding: 90px 0; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 48px; flex-wrap: wrap; gap: 16px;
+  }
+  .section-head h2 {
+    font-family: var(--font-display); font-size: clamp(30px, 3.5vw, 42px);
+    font-weight: 600;
+  }
+  .section-head p { color: var(--cream-dim); max-width: 40ch; font-size: 15px; }
+
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+  .menu-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 4px; padding: 28px 24px; position: relative;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .menu-card:hover { transform: translateY(-4px); border-color: var(--copper); }
+  .menu-card .origin {
+    font-family: var(--font-mono); font-size: 11px; color: var(--sage);
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .menu-card h3 { font-family: var(--font-display); font-size: 22px; margin-bottom: 8px; }
+  .menu-card p { font-size: 14px; color: var(--cream-dim); margin-bottom: 20px; }
+  .menu-card .price {
+    font-family: var(--font-mono); color: var(--copper-bright); font-size: 15px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--line); padding-top: 16px;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about {
+    display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; align-items: center;
+  }
+  .about-visual {
+    background: linear-gradient(160deg, var(--surface-hi), var(--surface));
+    border: 1px solid var(--line); border-radius: 4px;
+    aspect-ratio: 4/5; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 12px; color: var(--cream-dim);
+    letter-spacing: 0.04em;
+  }
+  .about h2 { font-family: var(--font-display); font-size: clamp(28px, 3.5vw, 38px); margin-bottom: 20px; font-weight: 600; }
+  .about p { color: var(--cream-dim); margin-bottom: 20px; max-width: 48ch; font-size: 15px; }
+  .stat-row { display: flex; gap: 40px; margin-top: 32px; }
+  .stat-row div strong {
+    font-family: var(--font-display); font-size: 30px; color: var(--copper-bright);
+    display: block; font-weight: 600;
+  }
+  .stat-row div span { font-size: 12px; color: var(--cream-dim); font-family: var(--font-mono); }
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testimonial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .testimonial {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+    padding: 28px; font-family: var(--font-display); font-style: italic; font-size: 17px;
+  }
+  .testimonial footer {
+    margin-top: 20px; font-family: var(--font-mono); font-style: normal;
+    font-size: 12px; color: var(--copper-bright); background: none; border: none; padding: 0;
+  }
+
+  /* ---------- CONTACT ---------- */
+  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .contact h2 { font-family: var(--font-display); font-size: clamp(28px, 3.5vw, 38px); margin-bottom: 16px; }
+  .contact p { color: var(--cream-dim); margin-bottom: 28px; font-size: 15px; }
+  .contact-info div { margin-bottom: 20px; }
+  .contact-info .label { font-family: var(--font-mono); font-size: 11px; color: var(--sage); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+
+  form { display: flex; flex-direction: column; gap: 16px; }
+  input, textarea {
+    background: var(--surface); border: 1px solid var(--line); color: var(--cream);
+    padding: 14px 16px; font-family: var(--font-body); font-size: 14px; border-radius: 2px;
+    transition: border-color 0.2s ease;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--copper-bright); }
+  textarea { resize: vertical; min-height: 100px; }
+  form button {
+    background: var(--copper-bright); color: var(--bg); border: none;
+    padding: 14px; font-weight: 600; font-size: 14px; border-radius: 2px;
+    cursor: pointer; transition: background 0.2s ease; font-family: var(--font-body);
+  }
+  form button:hover { background: var(--cream); }
+
+  /* ---------- FOOTER ---------- */
+  footer.site-footer {
+    border-top: 1px solid var(--line); padding: 36px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--cream-dim);
+  }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a:hover { color: var(--copper-bright); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 860px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .hero { grid-template-columns: 1fr; padding-top: 60px; }
+    .menu-grid { grid-template-columns: 1fr 1fr; }
+    .testimonial-grid { grid-template-columns: 1fr; }
+    .about, .contact { grid-template-columns: 1fr; }
+    .stat-row { flex-wrap: wrap; row-gap: 20px; }
+  }
+  @media (max-width: 560px) {
+    .menu-grid { grid-template-columns: 1fr; }
+    .hero { padding: 40px 20px 60px; }
+    .wrap, nav, .hero { padding-left: 20px; padding-right: 20px; }
+    footer.site-footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="mark">🜂</span> Ember & Oak</div>
+    <div class="nav-links">
+      <a href="#menu">Menu</a>
+      <a href="#about">About</a>
+      <a href="#visit">Visit</a>
+    </div>
+    <a class="nav-cta" href="#">Order Online</a>
+    <div class="hamburger"><span></span><span></span><span></span></div>
+  </nav>
+</header>
+
+<section class="hero wrap">
+  <div>
+    <div class="eyebrow">Small batch · Roasted Tuesdays & Fridays</div>
+    <h1>Coffee roasted<br><em>slow</em>, poured honest.</h1>
+    <p class="lede">We source direct from three family farms and roast in 12kg batches so every bag tastes like the place it came from — not like a warehouse.</p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href="#menu">Shop the Roast</a>
+      <a class="btn-ghost" href="#about">Our story →</a>
+    </div>
+  </div>
+  <div class="roast-curve">
+    <div class="roast-curve-label"><span>ROAST PROFILE</span><span>BATCH 214 · ETHIOPIA GUJI</span></div>
+    <svg viewBox="0 0 320 140">
+      <polyline class="roast-curve-path" points="0,120 40,110 80,88 120,70 160,52 200,38 240,26 280,16 320,10"/>
+    </svg>
+    <div class="roast-curve-stats">
+      <div><strong>412°F</strong>First crack</div>
+      <div><strong>11:20</strong>Total time</div>
+      <div><strong>Medium</strong>Roast level</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="menu">
+  <div class="section-head">
+    <h2>This week's roast</h2>
+    <p>Rotating single-origins, always fresh within 14 days of roast date.</p>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card">
+      <div class="origin">Ethiopia · Guji</div>
+      <h3>Sunrise Lot</h3>
+      <p>Jasmine, stone fruit, a bright citrus finish. Our lightest roast.</p>
+      <div class="price"><span>12oz bag</span><span>$19</span></div>
+    </div>
+    <div class="menu-card">
+      <div class="origin">Colombia · Huila</div>
+      <h3>Cordillera</h3>
+      <p>Brown sugar, red apple, a round chocolatey body.</p>
+      <div class="price"><span>12oz bag</span><span>$17</span></div>
+    </div>
+    <div class="menu-card">
+      <div class="origin">Sumatra · Aceh</div>
+      <h3>Dark Wood</h3>
+      <p>Cedar, dark cocoa, low acidity, heavy body. Our darkest roast.</p>
+      <div class="price"><span>12oz bag</span><span>$17</span></div>
+    </div>
+    <div class="menu-card">
+      <div class="origin">Espresso Blend</div>
+      <h3>House Blend No. 3</h3>
+      <p>Toffee, hazelnut, balanced for milk drinks.</p>
+      <div class="price"><span>12oz bag</span><span>$16</span></div>
+    </div>
+    <div class="menu-card">
+      <div class="origin">In-house</div>
+      <h3>Pour Over, By the Cup</h3>
+      <p>Ask your barista which origin is brewing today.</p>
+      <div class="price"><span>Cup</span><span>$5.50</span></div>
+    </div>
+    <div class="menu-card">
+      <div class="origin">In-house</div>
+      <h3>Oat Cortado</h3>
+      <p>Double shot, steamed oat milk, short and strong.</p>
+      <div class="price"><span>Cup</span><span>$5</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap about" id="about">
+  <div class="about-visual">[ photo: roaster at work ]</div>
+  <div>
+    <h2>Roasted three blocks from where you're standing.</h2>
+    <p>Ember & Oak started in a garage roaster in 2018 with an 8-kilo drum and a lot of burnt batches. Six years later we're still small on purpose — every bag is roasted, tasted, and packed by the same four people.</p>
+    <p>We pay above Fair Trade pricing direct to our three partner farms, and we publish every roast profile so you know exactly what you're drinking.</p>
+    <div class="stat-row">
+      <div><strong>2018</strong><span>Est.</span></div>
+      <div><strong>3</strong><span>Partner farms</span></div>
+      <div><strong>40k+</strong><span>Cups this year</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="section-head">
+    <h2>What people say</h2>
+  </div>
+  <div class="testimonial-grid">
+    <div class="testimonial">"First place that's made me actually taste the difference between origins."<footer>— Dana R.</footer></div>
+    <div class="testimonial">"The roast dates on the bags aren't a gimmick — you can genuinely taste it."<footer>— Marcus T.</footer></div>
+    <div class="testimonial">"My Saturday routine now starts here. No notes."<footer>— Priya K.</footer></div>
+  </div>
+</section>
+
+<section class="wrap contact" id="visit">
+  <div>
+    <h2>Visit us</h2>
+    <p>Come sit in, or grab a bag to go. We're a working roastery, so you can usually watch a batch coming off the drum.</p>
+    <div class="contact-info">
+      <div><div class="label">Address</div>412 Kiln Street, Unit B</div>
+      <div><div class="label">Hours</div>Tue–Sun · 7am – 4pm</div>
+      <div><div class="label">Email</div>hello@emberandoak.coffee</div>
+    </div>
+  </div>
+  <form>
+    <input type="text" placeholder="Name">
+    <input type="email" placeholder="Email">
+    <textarea placeholder="Message"></textarea>
+    <button type="button">Send Message</button>
+  </form>
+</section>
+
+<footer class="site-footer wrap">
+  <div>© 2026 Ember & Oak Coffee Roasters</div>
+  <div class="footer-links">
+    <a href="#">Instagram</a>
+    <a href="#">Wholesale</a>
+    <a href="#">Careers</a>
+  </div>
+</footer>
+
+</body>
+</html>
